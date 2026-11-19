@@ -1,0 +1,18 @@
+{
+  "name": "worktutor",
+  "displayName": "WorkTutor",
+  "version": "0.6.0",
+  "description": "Carry work to a checked result with Work and learn effective AI work with Tutor.",
+  "author": {
+    "name": "Jidoka Labs and licensed contributors",
+    "url": "https://jidokahq.com"
+  },
+  "homepage": "https://worktutor.ai",
+  "repository": "https://github.com/worktutor/skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "agent-skills",
+    "productivity",
+    "software-engineering"
+  ]
+}
