@@ -2,9 +2,18 @@
 
 Status: Current
 
-Last reviewed: 2026-11-09
+Last reviewed: 2026-11-27
 
-## 1. Install the skills
+## Install the WorkTutor plugin in Codex
+
+```sh
+codex plugin marketplace add worktutor/skills
+```
+
+In the Codex app, open Plugins, select the WorkTutor source, and install
+**WorkTutor**. Start a new chat and select `work` or `tutor` from WorkTutor.
+
+## 1. Install standalone skills
 
 Use a terminal with Node.js and npm available. Open the workspace where you
 want to use Work, then run:
@@ -35,10 +44,6 @@ Work runs without a WorkTutor account or an MCP connection. A host, model
 provider, installer, or tool can have its own data and network behavior.
 Review those systems separately.
 
-Work uses the skills that the host exposes for the current session. Install a
-private or team skill through the host's normal user or project skill location.
-Work does not keep a separate skill registry or scan the filesystem for skills.
-
 ## 2. Start an agent session
 
 Start a new session if your host requires it. Ask the agent to confirm that
@@ -52,8 +57,7 @@ Provide the source material and the result you need. For example:
 $work turn these source notes into a decision brief and check its claims
 ```
 
-The internal Katas are not separate commands. State the result that you need in
-the `$work` request.
+State the result that you need and how to check it.
 
 ## Other install options
 

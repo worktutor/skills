@@ -13,9 +13,8 @@ curriculum finding.
 
 - A direct request fits a simple question, one command, or a small
   self-contained task.
-- `$work` fits substantial or ambiguous work that needs several steps, such as
-  investigation, planning, delegation, production, a check, or Git delivery.
-  Work keeps ownership of the combined result until it is checked.
+- `$work` fits an assignment with a result the learner wants the agent to
+  produce and check. The learner explicitly selects Work.
 - `$tutor` fits a request to learn, practise, or get feedback on agent-led
   work. Tutor does not do the work.
 - Neither skill starts the other. The learner sends each request.

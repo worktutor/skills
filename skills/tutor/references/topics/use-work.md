@@ -1,7 +1,7 @@
 ---
 id: use-work
 title: Use Work
-question: How do I use Work for work and keep learning handoffs explicit?
+question: How do I use Work for a task and keep learning handoffs explicit?
 related:
   - direct-agents
   - verify-work
@@ -13,6 +13,6 @@ work-katas:
 
 # Use Work
 
-Learn when to use Work for work, how Work keeps integration ownership, and how
-Tutor and Work hand work to the user without invoking each other. Start with
+Learn when to use Work for a task, how to state the result and its check, and
+how to hand a task from Tutor to Work. Start with
 `choose-the-entry`.

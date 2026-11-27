@@ -1,4 +1,4 @@
-# Work handoff
+# Handoff to Work
 
 Use this format when learning produces work that another agent can perform:
 

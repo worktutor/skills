@@ -15,7 +15,7 @@ these methods in any suitable domain, but it does not teach the domain itself.
 | --- | --- | --- |
 | [`define-work`](topics/define-work.md) | How do I state a useful outcome, scope, constraints, and completion evidence? | `first-win`, `bound-the-work`, `outcome`, `done`, `scope`, `constraints` |
 | [`direct-agents`](topics/direct-agents.md) | How do I give an agent context, authority, ownership, and a clear return condition? | `delegate-clearly`, `authority`, `ownership` |
-| [`use-work`](topics/use-work.md) | How do I choose Work for work and use an explicit Tutor or Work handoff? | `choose-the-entry`, `authority`, `ownership` |
+| [`use-work`](topics/use-work.md) | How do I choose Work for a task and use an explicit Tutor or Work handoff? | `choose-the-entry`, `authority`, `ownership` |
 | [`verify-work`](topics/verify-work.md) | How do I check evidence, manage uncertainty, and request repair? | `check-the-return`, `evidence`, `uncertainty` |
 | [`improve-work`](topics/improve-work.md) | How do I use feedback and reflection to improve the next run or reusable method? | `improve-the-next-run`, `feedback`, `reflection` |
 | [`agentic-engineering`](topics/agentic-engineering.md) | How do I apply outcomes, bounded execution, and verification to software work with agents? | `bound-a-code-change`, then the five work topics above, applied to software work |
@@ -26,7 +26,7 @@ approved topics, but it must not invent a topic.
 
 Each topic file has five frontmatter fields: `id`, `title`, `question`,
 `related`, and `work-katas`. The related IDs form a two-dimensional topic web.
-The Kata mapping connects learning to Work work without creating prerequisites
+The Kata mapping connects learning to tasks handled by Work without creating prerequisites
 or a required learning order.
 
 ## Source order
