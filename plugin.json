@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "worktutor",
-  "version": "0.6.0",
-  "description": "Carry work to a checked result with Work and learn effective AI work with Tutor.",
+  "version": "0.7.0",
+  "description": "Complete and check a task with Work. Learn effective AI work with Tutor.",
   "author": {
     "name": "Jidoka Labs and licensed contributors",
     "url": "https://jidokahq.com"
@@ -14,5 +14,17 @@
     "agent-skills",
     "productivity",
     "software-engineering"
-  ]
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "WorkTutor",
+        "shortDescription": "Complete and check work",
+        "longDescription": "Complete and check a task with Work. Learn effective AI work with Tutor.",
+        "developerName": "Jidoka Labs",
+        "category": "Productivity",
+        "websiteURL": "https://worktutor.ai"
+      }
+    }
+  }
 }

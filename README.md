@@ -1,9 +1,9 @@
-# WorkTutor Skills
+# WorkTutor
 
 Get more done with AI.
 
-- **Work** (`$work`) carries one goal to a checked result. It uses the steps
-  your goal needs and works within the limits you set.
+- **Work** (`work`) carries one assignment to a checked result within the
+  limits you set.
 - **Tutor** (`$tutor`) teaches you to direct and check AI work. It can guide
   practice on a real task and give feedback on your instructions and results.
 
@@ -11,6 +11,18 @@ You set the goal, the limits, and the authority. You decide whether the result
 is useful. Both skills work without a WorkTutor account or an MCP connection.
 
 ## Install
+
+To add the WorkTutor marketplace in Codex, run:
+
+```sh
+codex plugin marketplace add worktutor/skills
+```
+
+Open Plugins in the Codex app, select the WorkTutor source, and install
+**WorkTutor**. In a new chat, select `work` from WorkTutor in the skill picker.
+The plugin identifier is `worktutor`.
+
+### Standalone skills
 
 In the workspace where you use your AI agent, run this command with Node.js
 and npm available.
@@ -33,8 +45,7 @@ Use the vendor websites and my budget note. Cite one source for each claim.
 Do not contact the vendors.
 ```
 
-Work reports its sequence and authority before substantial work. It checks the
-result and reports the evidence. Use `$work help` to see what it can do.
+Work checks the result and reports the evidence and any open checks.
 
 When you want guided practice, send `$tutor` or ask a question about your work.
 
@@ -44,15 +55,9 @@ $tutor help me check the vendor comparison against my request
 
 Tutor can write a `$work` request for you to send. It leaves that decision to you.
 
-## Project use
-
-Work can read a project role from `docs/ROLE.md` and use local routines in
-`docs/routines/`. It can use specialist skills that your host already exposes.
-Your request still sets the goal and grants authority.
-
-See the [skill package guide](skills/README.md) for the internal routes and the
-[host compatibility guide](docs/reference/host-compatibility.md) for plugin
-options.
+See the [skill package guide](skills/README.md) for the package layout and the
+[host compatibility guide](docs/reference/host-compatibility.md) for other
+plugin options.
 
 ## WorkTutor lessons
 

@@ -2,10 +2,10 @@
 
 Status: Reference; host-specific runtime checks remain limited
 
-Last reviewed: 2026-11-09
+Last reviewed: 2026-11-27
 
-Use [the installation guide](../guides/installation.md) first. It uses
-`npx skills`, the main install path.
+Use the [installation guide](../guides/installation.md) for the Codex plugin
+or standalone skills.
 
 ## Public package shape
 
@@ -16,10 +16,8 @@ skills/work/SKILL.md
 skills/tutor/SKILL.md
 ```
 
-Internal Kata contracts and detailed methods are support files below that
-package. Internal Tutor commands and learning content are support files below
-the Tutor package. A host must not expose these internal files as separate
-commands.
+The two `SKILL.md` files define the public entry points. Work keeps its
+phase guides and Methods in `skills/work/references/`.
 
 ## Grok Build CLI
 
@@ -67,14 +65,13 @@ Omit `-l` for a user-wide install. Start a new Pi session and ask it to use
 
 ```text
 skills/work/SKILL.md             Public Agent Skill
-skills/work/references/katas/    Internal work contracts
-skills/work/references/methods/  Detailed methods and license notices
+skills/work/references/          Work phases, Methods, and supporting files
 skills/tutor/SKILL.md            Public WorkTutor learning skill
-skills/tutor/references/         Internal learning commands and content
 skills/README.md                 Package and maintenance guide
 plugin.json                      Portable plugin metadata
 .claude-plugin/plugin.json       Claude plugin metadata
 .codex-plugin/plugin.json        Codex plugin metadata
+.agents/plugins/marketplace.json Codex marketplace entry
 .cursor-plugin/plugin.json       Cursor plugin metadata
 .grok-plugin/plugin.json         Grok Build plugin metadata
 package.json                     Pi package metadata

@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "worktutor",
-      "description": "Carry work to a checked result with Work and learn effective AI work with Tutor.",
+      "description": "Complete and check a task with Work. Learn effective AI work with Tutor.",
       "source": "./"
     }
   ]
