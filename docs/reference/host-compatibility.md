@@ -16,8 +16,8 @@ skills/work/SKILL.md
 skills/tutor/SKILL.md
 ```
 
-Tutor keeps its learning content and commands in its own `references/`
-directory. The two `SKILL.md` files define the public entry points.
+The two `SKILL.md` files define the public entry points. Work keeps its
+phase guides and Methods in `skills/work/references/`.
 
 ## Grok Build CLI
 
@@ -65,8 +65,8 @@ Omit `-l` for a user-wide install. Start a new Pi session and ask it to use
 
 ```text
 skills/work/SKILL.md             Public Agent Skill
+skills/work/references/          Work phases, Methods, and supporting files
 skills/tutor/SKILL.md            Public WorkTutor learning skill
-skills/tutor/references/         Internal learning commands and content
 skills/README.md                 Package and maintenance guide
 plugin.json                      Portable plugin metadata
 .claude-plugin/plugin.json       Claude plugin metadata

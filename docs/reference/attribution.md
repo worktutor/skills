@@ -1,21 +1,21 @@
 # Attribution
 
-Status: Current, with previous Work attribution
+Status: Current, with historical attribution
 
-Last reviewed: 2026-11-27
+Last reviewed: 2026-12-02
 
-WorkTutor preserves source authorship and required license notices.
-This page records the sources of Tutor and the previous Work skill. The root project uses
-Apache-2.0. A method-specific notice continues to apply to the adapted material
-in that internal method.
+WorkTutor preserves source authorship and required license notices. The root
+project uses Apache-2.0. The [Work guide](../../skills/work/README.md) lists
+the sources for the current Work Methods. Each method-specific notice applies
+to the adapted material it covers.
 
 Keep author credits here and in required license files, outside the Work
 instructions.
 
 [Jidoka Labs](https://jidokahq.com) and licensed contributors authored these
-skills. Tutor and the previous Work skill adapt the [original source revision](https://github.com/agentjido/skills/tree/a71868c975d13e6a92d3dfad802b799eac42ce79).
-Current Work instructions were written from scratch. The notes below describe
-the [previous Work skill](https://github.com/worktutor/skills/tree/ed5ba009552f21d2645339fc796f03692a2e9c1d/skills/work)
+skills. The earlier Tutor curriculum and Work skill adapt the [original source
+revision](https://github.com/agentjido/skills/tree/a71868c975d13e6a92d3dfad802b799eac42ce79).
+The notes below describe the [previous Work skill](https://github.com/worktutor/skills/tree/ed5ba009552f21d2645339fc796f03692a2e9c1d/skills/work)
 and its license notices.
 
 - `kata-security` adapts Cloudflare's
