@@ -23,7 +23,12 @@
         "longDescription": "Complete and check a task with Work. Learn effective AI work with Tutor.",
         "developerName": "Jidoka Labs",
         "category": "Productivity",
-        "websiteURL": "https://worktutor.ai"
+        "websiteURL": "https://worktutor.ai",
+        "defaultPrompt": [
+          "Use the Work skill to turn my notes into an action plan. Ask for my notes and how I want to check the result."
+        ],
+        "composerIcon": "./assets/jidoka-work-system.png",
+        "logo": "./assets/jidoka-work-system.png"
       }
     }
   }
