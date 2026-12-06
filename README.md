@@ -1,74 +1,87 @@
+<img src="assets/jidoka-work-system.png" alt="Jidoka Work System logo" width="96">
+
 # WorkTutor
 
-Get more done with AI.
+**Get more done with AI.**
 
-WorkTutor helps you use the Jidoka Work System to plan, do, and check work with AI.
+WorkTutor helps you use the Jidoka Work System to plan, do, and check work
+with AI. You set the goal and limits, and you decide when the result is ready.
 
-- **Work** (`work`) carries one assignment to a checked result within the
-  limits you set.
-- **Tutor** (`$tutor`) teaches you to direct and check AI work. It can guide
-  practice on a real task and give feedback on your instructions and results.
-
-You set the goal, the limits, and the authority. You decide whether the result
-is useful. Both skills work without a WorkTutor account or an MCP connection.
+| Skill | When to use it |
+| --- | --- |
+| [`$work`](skills/work/SKILL.md) | You have a result to deliver. Give Work the goal, context, limits, and a check. It carries out the task and shows the evidence. |
+| [`$tutor`](skills/tutor/SKILL.md) | You want to learn how to direct or check AI work. Tutor helps you practise on a real task and gives you feedback. |
 
 ## Install
 
-To add the WorkTutor marketplace in Codex, run:
-
-```sh
-codex plugin marketplace add worktutor/skills
-```
-
-Open Plugins in the Codex app, select the WorkTutor source, and install
-**WorkTutor**. In a new chat, select `work` from WorkTutor in the skill picker.
-The plugin identifier is `worktutor`.
-
-### Standalone skills
-
-In the workspace where you use your AI agent, run this command with Node.js
-and npm available.
+From the project where you want to use the skills, run this command with
+Node.js and npm available.
 
 ```sh
 npx skills add worktutor/skills
 ```
 
-Select `work` and `tutor`, then start a new agent session. If your host uses a
-different skill command syntax, use its syntax. See the
-[installation guide](docs/guides/installation.md) for host options.
+Select your agent and choose **work** and **tutor**. Start a new session after
+installation. Use the skill command or picker that your agent provides.
+Both skills work without a WorkTutor account or a WorkTutor MCP connection.
 
-## Start with one task
+Browse both skills on [skills.sh](https://skills.sh/worktutor/skills).
 
-Give Work a goal, the context it needs, and a check for the result.
+### Choose what to install
+
+| If you want to | Use |
+| --- | --- |
+| See which skills the repository contains | `npx skills add worktutor/skills --list` |
+| Install one skill | `npx skills add worktutor/skills --skill work` |
+| Install for a specific agent | `npx skills add worktutor/skills --agent claude-code` |
+| Install for your user account across projects | `npx skills add worktutor/skills --global` |
+
+Replace `work` with `tutor` to install Tutor alone. Repeat `--agent` to
+install for more than one agent. Add `--copy` when your project needs
+regular files.
+
+### Install without the CLI
+
+Download or clone the repository. Copy the complete [Work](skills/work) or
+[Tutor](skills/tutor) folder to the location where your agent reads skills.
+Keep each `SKILL.md` and its supporting files together. The skill folders
+follow the [Agent Skills specification](https://agentskills.io/specification)
+and need no build step.
+
+See the [installation guide](docs/guides/installation.md) for plugin and
+local checkout options.
+
+## Try one task
+
+Use **Work** when you want a checked result.
 
 ```text
-$work compare vendors A, B, and C on price, support hours, and contract length.
-Use the vendor websites and my budget note. Cite one source for each claim.
-Do not contact the vendors.
+$work Compare these three venues on capacity, cost, and access.
+Use the venue websites and my event brief. Cite the source for each fact.
+List any information you could not verify. Do not contact the venues.
 ```
 
-Work checks the result and reports the evidence and any open checks.
-
-When you want guided practice, send `$tutor` or ask a question about your work.
+Use **Tutor** when you want to practise how to check the result.
 
 ```text
-$tutor help me check the vendor comparison against my request
+$tutor Help me check the venue comparison against my event brief.
+Give me one check to try, then give me feedback on what I find.
 ```
 
-Tutor can write a `$work` request for you to send. It leaves that decision to you.
+Tutor can prepare a Work prompt for you to send. You decide when to send it
+and what the agent can do.
 
-See the [skill package guide](skills/README.md) for the package layout and the
-[host compatibility guide](docs/reference/host-compatibility.md) for other
-plugin options.
+## Learn more
 
-## WorkTutor lessons
+- [Free lessons on WorkTutor](https://worktutor.ai)
+- [Skill package guide](skills/README.md)
+- [Host compatibility](docs/reference/host-compatibility.md)
+- [Optional WorkTutor MCP server](docs/examples/worktutor.mcp.json)
 
-[WorkTutor AI](https://worktutor.ai) offers free lessons. If your host supports
-remote Model Context Protocol (MCP) servers, use the optional
-[WorkTutor server definition](docs/examples/worktutor.mcp.json).
+## Author and license
 
-## License
+WorkTutor is by **Mike Hostetler**.
 
-Jidoka Labs and licensed contributors authored these skills. The project uses
-the [Apache-2.0 license](LICENSE). See the [attribution page](docs/reference/attribution.md)
-for the source revision and the license notices for adapted material.
+[Apache 2.0](LICENSE). See the [attribution page](docs/reference/attribution.md)
+for contributor credits and source notices. The logo comes from the
+[original skills repository](https://github.com/agentjido/skills/blob/main/assets/jido-work-system-logo-v1.png).
