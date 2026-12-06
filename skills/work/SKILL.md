@@ -54,8 +54,8 @@ accountable assignee, and a named acceptor. Its **Work Contract** records
 the result, quantity, quality, target completion, resources, limits,
 authority, and reserved decisions.
 
-Read the active project instructions, such as `AGENTS.md` or `CLAUDE.md`,
-and apply the [default role and project overrides](references/role.md).
+Read the active project instructions and apply the
+[default role and project overrides](references/role.md).
 Establish the Work Contract from the request and applicable defaults. Ask
 only when a missing decision blocks useful work.
 

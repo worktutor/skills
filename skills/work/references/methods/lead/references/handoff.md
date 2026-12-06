@@ -60,6 +60,5 @@ unchanged.
 
 | Assignment | Tool route |
 | --- | --- |
-| Codex gives independent research Tasks to other Codex agents. | Use native subagents. Track each Task and check its evidence before combining the results. |
-| Codex asks Claude Code to verify a fixed revision. | Use `claude -p` with restricted tools and structured output. The parent checks the returned evidence. |
-| Antigravity with Gemini 4 Neon asks Codex to verify a fixed revision. | Use an authorized `codex exec` call with a read-only sandbox and an output schema. A configured MCP tool can make the same call. |
+| Two agents in the same host can research independent questions. | Give each native subagent one question. Check its evidence before combining the results. |
+| An agent in another tool can verify a fixed revision. | Give the agent read-only access to the revision and ask for evidence for each criterion. Check the evidence against that revision. |

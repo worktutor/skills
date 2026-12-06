@@ -9,11 +9,10 @@ produce and supplies the menu for `$work help`.
 
 The package uses the portable skill format. The `SKILL.md` frontmatter
 uses only `name`, `description`, `license`, and string `metadata`. All
-links are relative. Hosts that load skills from a folder, such as Codex,
-Claude Code, Amp, and OpenCode, can use the folder as it is. Users invoke
-it with the host's form, such as `$work`, `/work`, or a request to use the
-Work skill. Each built-in Method has the same frontmatter as a project
-Method.
+links are relative. Hosts that load skills from a folder can use the
+folder as it is. Users invoke the skill with the host's form, such as
+`$work`, `/work`, or a request to use the Work skill. Each built-in Method
+has the same frontmatter as a project Method.
 
 Use [Maintain Method](references/methods/maintain-method/method.md) to
 create, review, or revise [project
@@ -55,7 +54,7 @@ licenses in `references/`.
 | [Addy Osmani agent skills](https://github.com/addyosmani/agent-skills/tree/301b02b) | `301b02b` | MIT | Debug, Verify, Production, Research, Understand, Idea, Software Plan, Shape, Ship, Docs |
 | [Compound Engineering](https://github.com/EveryInc/compound-engineering-plugin/tree/406b85c4) | `406b85c4` | MIT | Debug, Verify, Production, Lead, Maintain Skill, Prototype, Optimize, Review Response, Pause and Resume, Retrospective, Drive, loop |
 | pstack, by Lauren Tan | `7f2d936` | MIT | Debug, Verify, Production, Understand, Software Plan, Lead, Prototype, Optimize, Pause and Resume, Risk Review, Retrospective, Sharpen, Drive, loop |
-| [Everything Claude Code](https://github.com/affaan-m/ECC/tree/b38be6a7) | `b38be6a7` | MIT | Debug, Verify, Production, Research, Idea, Software Plan, Lead, Drive |
+| [ECC by affaan-m](https://github.com/affaan-m/ECC/tree/b38be6a7) | `b38be6a7` | MIT | Debug, Verify, Production, Research, Idea, Software Plan, Lead, Drive |
 | [Cursor plugins](https://github.com/cursor/plugins/tree/6ea7458) | `6ea7458` | MIT | Verify, Ship |
 | [gstack](https://github.com/garrytan/gstack/tree/913aca6ac) | `913aca6ac` | MIT | Debug, Verify, Production, Research, Idea, Software Plan, Shape, Ship, Docs, Risk Review, Retrospective, Interview, loop |
 | [tstack](https://github.com/t3dotgg/tstack/tree/11e37a7) | `11e37a7` | MIT | Ship |

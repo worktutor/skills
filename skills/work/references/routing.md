@@ -74,8 +74,8 @@ to carry out the Task and check its result.
 | Map the decisions we must make before launch across three reviews. | Roadmap | Record questions, dependencies, decision owners, and review points. Report which decisions can start. |
 | Scope the launch work and make a plan in this session. | Shape | One planning session is enough. Do not keep a roadmap across reviews. |
 | Delegate these independent research Tasks and combine the results. | Lead | Plan the assignments. Start ready Tasks when authority and capability are available. Check the child results and the integrated result. |
-| Have Claude Code verify this exact revision and return its evidence. | Lead and Verify | Check the grant and tool limits before you send the brief. Check the returned evidence against the assigned revision and criteria. |
-| Draft a brief I can give Claude Code to verify this revision. | Shape | Return the Work Contract for review. The user will assign it. |
+| Assign an agent in another tool to verify this exact revision and return its evidence. | Lead and Verify | Check the grant and tool limits before you send the brief. Check the returned evidence against the assigned revision and criteria. |
+| Draft a brief I can give another agent to verify this revision. | Shape | Return the Work Contract for review. The user will assign it. |
 | A cross-tool worker times out after it could have changed the target. | Lead | Check the run and target. If the effect remains unknown, record a stop and hold dependent Tasks. |
 | A delegated research Task must stop tonight before its result is ready. | Pause and Resume | The child assignee writes a resume note. Lead keeps tracking the Task. |
 | Turn these technical notes into a decision brief and check each claim. | Technical Writing | Use the normal Check phase. Return the checked brief and identify claims with insufficient evidence. |
