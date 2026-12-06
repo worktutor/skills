@@ -3,6 +3,7 @@ name: work
 description: "Carry one goal to a checked result with the Jidoka Work System. Use only when the user explicitly invokes the work skill, such as $work, /work, or a request to use the Work skill. Define Tasks, put them in dependency order, and do the work within the authority the user grants."
 license: Apache-2.0
 metadata:
+  version: "0.8.0"
   kata-argument-hint: "[goal]"
   schema: kata.skill/v1
   subject: agent-work

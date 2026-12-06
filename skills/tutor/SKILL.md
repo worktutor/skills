@@ -1,6 +1,8 @@
 ---
 name: tutor
 description: "Help people see what they can do next with AI and practise on a real task. Use when the user invokes $tutor or asks to learn, practise, or get feedback on directing and checking AI work."
+metadata:
+  version: "0.8.0"
 ---
 
 # WorkTutor
