@@ -2,6 +2,8 @@
 
 Get more done with AI.
 
+WorkTutor helps you use the Jidoka Work System to plan, do, and check work with AI.
+
 - **Work** (`work`) carries one assignment to a checked result within the
   limits you set.
 - **Tutor** (`$tutor`) teaches you to direct and check AI work. It can guide
