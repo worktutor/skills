@@ -1,7 +1,7 @@
 {
   "name": "worktutor",
   "displayName": "WorkTutor",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Complete and check a task with Work. Learn effective AI work with Tutor.",
   "author": {
     "name": "Jidoka Labs and licensed contributors",
@@ -15,5 +15,5 @@
     "productivity",
     "software-engineering"
   ],
-  "icon": "./assets/jidoka-work-system.png"
+  "icon": "./assets/worktutor.png"
 }

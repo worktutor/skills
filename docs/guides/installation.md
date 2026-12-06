@@ -4,14 +4,10 @@ Status: Current
 
 Last reviewed: 2026-11-27
 
-## Install the WorkTutor plugin in Codex
+## Install the WorkTutor plugin
 
-```sh
-codex plugin marketplace add worktutor/skills
-```
-
-In the Codex app, open Plugins, select the WorkTutor source, and install
-**WorkTutor**. Start a new chat and select `work` or `tutor` from WorkTutor.
+Use one of the plugin install paths in the [README](../../README.md#install-the-worktutor-plugin).
+The plugin supplies both Work and Tutor. Start a new session after installation.
 
 ## 1. Install standalone skills
 
@@ -67,7 +63,8 @@ To select a host in the command:
 npx skills add worktutor/skills --agent codex
 ```
 
-Use `--agent claude-code` or `--agent cursor` for those hosts.
+Use `--agent claude-code` for Claude Code or `--agent antigravity` for
+Antigravity.
 
 To install from a local checkout, replace `/path/to/skills` with its path:
 

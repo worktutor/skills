@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "worktutor",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Complete and check a task with Work. Learn effective AI work with Tutor.",
   "author": {
     "name": "Jidoka Labs and licensed contributors",
@@ -27,8 +27,8 @@
         "defaultPrompt": [
           "Use the Work skill to turn my notes into an action plan. Ask for my notes and how I want to check the result."
         ],
-        "composerIcon": "./assets/jidoka-work-system.png",
-        "logo": "./assets/jidoka-work-system.png"
+        "composerIcon": "./assets/worktutor.png",
+        "logo": "./assets/worktutor.png"
       }
     }
   }

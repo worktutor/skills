@@ -1,4 +1,4 @@
-<img src="assets/jidoka-work-system.png" alt="Jidoka Work System logo" width="96">
+<img src="assets/worktutor.png" alt="WorkTutor logo" width="96">
 
 # WorkTutor
 
@@ -29,22 +29,25 @@ Browse both skills on [skills.sh](https://skills.sh/worktutor/skills).
 
 ### Install the WorkTutor plugin
 
-Use the plugin to install both skills together. In Codex, add the WorkTutor
-marketplace:
+Use the plugin to install both skills together. Use one install path per host.
+
+**Codex**
 
 ```sh
 codex plugin marketplace add worktutor/skills
+codex plugin add worktutor@worktutor-skills
 ```
 
-In the Plugins directory, select WorkTutor and install it. Start a new chat
-and select the starter prompt to turn your notes into an action plan. The
-plugin uses the same Work and Tutor skills as the standalone install.
+Start a new chat and select Work or Tutor from the WorkTutor plugin.
 
-In Claude Code, run this command inside a chat:
+**Claude Code**
 
-```text
-/plugin install worktutor --marketplace worktutor/skills
+```sh
+claude plugin marketplace add worktutor/skills
+claude plugin install worktutor@worktutor-skills
 ```
+
+Start a new session and use `/worktutor:work` or `/worktutor:tutor`.
 
 ### Choose what to install
 
@@ -102,5 +105,4 @@ and what the agent can do.
 WorkTutor is by **Mike Hostetler**.
 
 [Apache 2.0](LICENSE). See the [attribution page](docs/reference/attribution.md)
-for contributor credits and source notices. The logo comes from the
-[original skills repository](https://github.com/agentjido/skills/blob/main/assets/jido-work-system-logo-v1.png).
+for contributor credits and source notices.
