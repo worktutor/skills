@@ -11,19 +11,15 @@ Start ready Tasks according to the plan.
    Check that each assignee has the
    [ability](../../role.md#how-to-process-evidence) and resources the Task
    needs.
-2. Give each assignee the [Work Contract](../../task.md#task-fields).
-   Use only the relevant authority and resources from the parent Task.
-   Confirm that the tools can start the delegated agent or create the remote
-   assignment. If no authorized assignment mechanism is available, return the
-   ready assignment brief and its gap. Make the brief the only source of
-   requirements: where the Task fits, the interfaces from earlier Tasks,
-   and how you resolved each ambiguity. Do not paste session history. Do
-   not tell a verifier what not to find. Ask the assignee to return one of
-   these: a checked result, a checked result with concerns, or a stop with
-   its unmet condition. Before the work starts, have the
-   assignee confirm the terms and identify any missing access or resources.
-   Resolve the gaps within your authority or refer them to the person who can.
-3. Track each return and each stop. Pass each stop that you cannot
+2. Use the [delegation handoff](references/handoff.md) to give each assignee
+   its [Work Contract](../../task.md#task-fields). Check that the authority
+   covers the tool, the data you send, and the worker's actions. Use a native
+   subagent for work in the same host. Use an authorized tool for work in
+   another host. If neither route can meet the terms, return the ready brief
+   and the unmet condition.
+3. Track each attempt, return, and stop. Check the [attempt state after an
+   interruption](references/handoff.md#check-an-interrupted-attempt) before
+   you retry. Pass each stop that you cannot
    resolve to the person who can resolve it at once, with its condition
    unchanged. Start dependent Tasks when their inputs and [dependency
    conditions](../../task.md#task-graph) are met and they have authority
