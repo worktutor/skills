@@ -9,5 +9,6 @@
       "description": "Complete and check a task with Work. Learn effective AI work with Tutor.",
       "source": "./"
     }
-  ]
+  ],
+  "description": "Install Work and Tutor for checked work and guided practice."
 }

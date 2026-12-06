@@ -27,6 +27,25 @@ Both skills work without a WorkTutor account or a WorkTutor MCP connection.
 
 Browse both skills on [skills.sh](https://skills.sh/worktutor/skills).
 
+### Install the WorkTutor plugin
+
+Use the plugin to install both skills together. In Codex, add the WorkTutor
+marketplace:
+
+```sh
+codex plugin marketplace add worktutor/skills
+```
+
+In the Plugins directory, select WorkTutor and install it. Start a new chat
+and select the starter prompt to turn your notes into an action plan. The
+plugin uses the same Work and Tutor skills as the standalone install.
+
+In Claude Code, run this command inside a chat:
+
+```text
+/plugin install worktutor --marketplace worktutor/skills
+```
+
 ### Choose what to install
 
 | If you want to | Use |
