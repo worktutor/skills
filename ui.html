@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks · WorkTutor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f9f6;color:#192a26;font:15px/1.5 system-ui,sans-serif}
+main,header{max-width:1120px;margin:auto;padding:0 5%}header,nav,form,summary,footer{display:flex;align-items:center;gap:14px}
+header,footer{justify-content:space-between}header{height:78px}header b{font-size:20px;letter-spacing:-1px}
+header b:before{content:'✓';display:inline-grid;place-items:center;background:#135b47;color:white;width:29px;height:29px;margin-right:9px;border-radius:8px}
+h1{font-size:36px;letter-spacing:-1.5px;margin:30px 0 15px}
+nav{border-bottom:1px solid #d9dfd9;overflow:auto;gap:23px}a{color:#4c6059;text-decoration:none;font-weight:550}
+nav a{padding:10px 0;border-bottom:3px solid transparent}nav a[aria-current],a:hover{color:#076444;border-color:#08704b}
+form{margin:24px 0;flex-wrap:wrap;gap:9px}input,button{padding:11px 14px;font:inherit;border-radius:7px;border:1px solid #cdd6d0;background:white;min-width:0}input{flex:1 1 145px}input:first-child{flex:3 1 240px}button{background:#135b47;color:white;border:0;cursor:pointer}
+details,.empty{background:white;border:1px solid #dde3dd;border-radius:9px;margin:8px 0;overflow-wrap:anywhere}summary{padding:15px;cursor:pointer;list-style:none}summary:hover{background:#f1f5f2}
+summary b{flex:1}small,code,footer,header span{color:#65746d;font-size:13px}summary span{background:#e2f2e9;color:#165a46;border-radius:6px;padding:3px 9px;font-size:13px}.blocked{background:#feeadb;color:#934711}.review{background:#efeaff;color:#563598}.active{background:#e2edff;color:#305794}.closed{background:#eee;color:#555}
+section,.empty{padding:18px 24px}section{border-top:1px solid #eef0ee;white-space:pre-wrap}section p{margin:7px 0}.empty{padding:52px 16px;text-align:center}footer{margin:24px 0 60px}
+@media(max-width:650px){summary{gap:8px;flex-wrap:wrap}summary b{min-width:75%}nav{gap:16px}h1{margin-top:15px}form button{flex:auto}}
+</style></head>
+<body><header><b>WorkTutor</b><span>{{.Mode}} · Read only</span></header>
+<main><h1>Tasks</h1><nav>{{range .Tabs}}<a {{if eq (index . 0) $.Filter.Status}}aria-current="page"{{end}} href="{{call $.Link (index . 0) 0}}">{{index . 1}}</a>{{end}}</nav>
+<form method="get" action="/"><input aria-label="Search tasks" type="search" name="search" value="{{.Filter.Search}}" placeholder="Search tasks"><input aria-label="Project" name="project" value="{{.Filter.Project}}" placeholder="Project name"><input type="hidden" name="status" value="{{.Filter.Status}}"><button>Filter</button><a href="/">Clear</a></form>
+{{range .Tasks}}<details><summary><code>P{{.Priority}}</code><b>{{.Title}}</b><small>{{.Project}}</small><span class="{{.Status}}">{{if eq .Status "open"}}ready{{else}}{{.Status}}{{end}}</span><code>{{.ID}}</code></summary>
+<section>{{with .Description}}<p>{{.}}</p>{{end}}{{with .Limits}}<p><b>Limits</b> {{.}}</p>{{end}}{{with .Check}}<p><b>Check</b> {{.}}</p>{{end}}{{with .Assignee}}<p><b>Agent</b> {{.}}</p>{{end}}{{with .BlockedBy}}<p><b>Blocked by</b>{{range .}} {{.}}{{end}}</p>{{end}}{{with .Evidence}}<p><b>Evidence</b> {{.}}</p>{{end}}<code>wt show {{.ID}}</code></section></details>
+{{else}}<div class="empty">{{if or .Filter.Search .Filter.Project .Filter.Status .Filter.Offset}}No matching tasks. <a href="/">Show backlog</a>{{else}}<b>No open tasks</b><p>Start with <code>wt add "Plan the week"</code></p>{{end}}</div>{{end}}
+<footer>{{if .Prev}}<a href="{{.Prev}}">← Previous</a>{{end}}{{if .Tasks}}<span>Showing {{.First}}–{{.Last}}</span>{{end}}{{if .Next}}<a href="{{.Next}}">Next →</a>{{end}}</footer></main></body></html>

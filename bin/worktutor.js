@@ -1,30 +1,12 @@
 #!/usr/bin/env node
+const { spawnSync } = require('node:child_process');
+const { join } = require('node:path');
+const { platform, arch, name } = require('../dist/platform.json');
 
-const [command, ...words] = process.argv.slice(2);
-
-switch (command) {
-  case undefined:
-  case '-h':
-  case '--help':
-    console.log(`Usage: worktutor <command>
-
-  goal [text]  Print a brief to fill in for AI work.
-  login       Sign-in is not available in this version.`);
-    break;
-
-  case 'goal':
-    console.log(`Goal: ${words.join(' ').trim() || '[What result do you need?]'}
-Context: [What must the AI know?]
-Limits: [What can the AI use or change?]
-Check: [How will you check the result?]`);
-    break;
-
-  case 'login':
-    console.error('WorkTutor sign-in is not available in this version.');
-    process.exitCode = 1;
-    break;
-
-  default:
-    console.error(`Unknown command: ${command}. Run worktutor --help.`);
-    process.exitCode = 1;
+if (platform !== process.platform || arch !== process.arch) {
+  console.error('This WorkTutor package requires ' + platform + ' ' + arch + '.');
+  process.exit(1);
 }
+const result = spawnSync(join(__dirname, '..', 'dist', name), process.argv.slice(2), { stdio: 'inherit' });
+if (result.error) console.error(result.error.message);
+process.exitCode = result.status ?? 1;

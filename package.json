@@ -1,10 +1,15 @@
 {
   "name": "worktutor",
-  "version": "0.1.0",
-  "description": "Create a short brief for AI work from the command line.",
+  "version": "0.2.0",
+  "private": true,
+  "description": "WorkTutor task CLI for a local SQLite backlog or a WorkTutor REST server.",
   "homepage": "https://worktutor.ai",
   "bin": {
+    "wt": "bin/worktutor.js",
     "worktutor": "bin/worktutor.js"
   },
-  "files": ["bin/worktutor.js"]
+  "files": ["bin/worktutor.js", "dist/wt", "dist/wt.exe", "dist/platform.json"],
+  "scripts": {
+    "prepack": "node bin/build.js"
+  }
 }

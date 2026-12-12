@@ -1,0 +1,170 @@
+package main
+
+import (
+	"crypto/sha256"
+	"database/sql"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"strings"
+)
+
+type backend interface {
+	List(filter) ([]Task, error)
+	Show(string) (Task, error)
+	Change(string, string, params) (Task, error)
+	History(string, int) ([]event, error)
+}
+
+type params map[string]any
+type local struct{ *sql.DB }
+
+func (s local) List(f filter) ([]Task, error) { return list(s.DB, f) }
+func (s local) Show(id string) (Task, error)  { return get(s.DB, id) }
+
+func hash(token string) string {
+	h := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(h[:])
+}
+
+func (s local) Change(action, id string, p params) (Task, error) {
+	actor := p["agent"].(string)
+	str := func(k string) string { v, _ := p[k].(string); return v }
+	if action == "add" {
+		return add(s.DB, actor, Task{Title: str("title"), Project: str("project"), Priority: p["priority"].(int), Description: str("description"), Limits: str("limits"), Check: str("check")})
+	}
+	token := ""
+	note := str("evidence") + str("prerequisite")
+	result, err := writeTask(s.DB, actor, action, note, func(tx *sql.Tx) (string, error) {
+		if action == "claim-next" {
+			tasks, e := list(tx, filter{Status: "open", Project: str("project"), Search: str("search"), Limit: 1})
+			if e != nil {
+				return "", e
+			}
+			if len(tasks) == 0 {
+				return "", errors.New("no ready tasks")
+			}
+			id = tasks[0].ID
+		}
+		task, e := get(tx, id)
+		if e != nil {
+			return "", e
+		}
+		exec := func(sql string, args ...any) (string, error) {
+			_, e := tx.Exec(sql, args...)
+			return id, e
+		}
+		switch action {
+		case "claim", "claim-next":
+			if task.Status != "open" {
+				return "", fmt.Errorf("task is %s", task.Status)
+			}
+			token = randomID(24)
+			return exec("UPDATE tasks SET assignee=?,claim_hash=?,expires=unixepoch()+? WHERE id=?", actor, hash(token), p["ttl"], id)
+		case "renew", "release", "submit":
+			if str("claim") == "" {
+				return "", errors.New("set WT_CLAIM to the token from the claim")
+			}
+			query := "UPDATE tasks SET assignee='',claim_hash='',expires=0"
+			var args []any
+			if action == "submit" {
+				query += ",state='review',evidence=?"
+				args = append(args, str("evidence"))
+			}
+			if action == "renew" {
+				query = "UPDATE tasks SET expires=unixepoch()+?"
+				args = append(args, p["ttl"])
+			}
+			res, e := tx.Exec(query+" WHERE id=? AND expires>unixepoch() AND claim_hash=?", append(args, id, hash(str("claim")))...)
+			if e != nil {
+				return "", e
+			}
+			if n, e := res.RowsAffected(); e != nil || n != 1 {
+				return "", errors.New("invalid or expired claim")
+			}
+			return id, nil
+		case "close":
+			if task.Status != "open" && task.Status != "review" {
+				return "", fmt.Errorf("task is %s", task.Status)
+			}
+			return exec("UPDATE tasks SET state='closed',assignee='',expires=0,claim_hash='' WHERE id=?", id)
+		case "reopen":
+			if task.Status != "closed" && task.Status != "review" {
+				return "", fmt.Errorf("task is %s", task.Status)
+			}
+			var count int
+			if e := tx.QueryRow(`SELECT count(*) FROM deps JOIN backlog ON task=id WHERE prerequisite=? AND status IN ('active','review','closed')`, id).Scan(&count); e != nil {
+				return "", e
+			}
+			if count > 0 {
+				return "", errors.New("reopen dependent tasks first")
+			}
+			return exec("UPDATE tasks SET state='open',evidence='' WHERE id=?", id)
+		}
+		if task.Status != "open" && task.Status != "blocked" {
+			return "", fmt.Errorf("task is %s", task.Status)
+		}
+		switch action {
+		case "update":
+			var sets []string
+			var args []any
+			for key, col := range map[string]string{"title": "title", "priority": "priority", "project": "project", "description": "description", "limits": "limits_text", "check": "check_text"} {
+				if value, ok := p[key]; ok {
+					sets = append(sets, col+"=?")
+					args = append(args, value)
+				}
+			}
+			if len(sets) == 0 {
+				return "", errors.New("no changes specified")
+			}
+			return exec("UPDATE tasks SET "+strings.Join(sets, ",")+" WHERE id=?", append(args, id)...)
+		case "depend", "undepend":
+			pre := str("prerequisite")
+			if _, e := get(tx, pre); e != nil {
+				return "", e
+			}
+			if action == "undepend" {
+				return exec("DELETE FROM deps WHERE task=? AND prerequisite=?", id, pre)
+			}
+			var cycle bool
+			if e := tx.QueryRow(`WITH RECURSIVE chain(id) AS (SELECT ? UNION SELECT prerequisite FROM deps JOIN chain ON task=chain.id)
+    SELECT EXISTS(SELECT 1 FROM chain WHERE id=?)`, pre, id).Scan(&cycle); e != nil {
+				return "", e
+			}
+			if cycle {
+				return "", errors.New("dependency cycle")
+			}
+			return exec("INSERT INTO deps(task,prerequisite) VALUES(?,?) ON CONFLICT DO NOTHING", id, pre)
+		}
+		return "", errors.New("unknown action")
+	})
+	if err == nil {
+		result.Claim = token
+	}
+	return result, err
+}
+
+type event struct {
+	ID     string `json:"id"`
+	At     int64  `json:"at"`
+	Action string `json:"action"`
+	Actor  string `json:"actor"`
+	Note   string `json:"note"`
+}
+
+func (s local) History(id string, limit int) ([]event, error) {
+	rows, err := s.Query("SELECT task,at,action,actor,note FROM events WHERE ?='' OR task=? ORDER BY id DESC LIMIT ?", id, id, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	result := []event{}
+	for rows.Next() {
+		var e event
+		if err := rows.Scan(&e.ID, &e.At, &e.Action, &e.Actor, &e.Note); err != nil {
+			return nil, err
+		}
+		result = append(result, e)
+	}
+	return result, rows.Err()
+}
