@@ -1,0 +1,10 @@
+{
+  "name": "worktutor",
+  "version": "0.1.0",
+  "description": "Create a short brief for AI work from the command line.",
+  "homepage": "https://worktutor.ai",
+  "bin": {
+    "worktutor": "bin/worktutor.js"
+  },
+  "files": ["bin/worktutor.js"]
+}
