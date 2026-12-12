@@ -1,0 +1,53 @@
+name: Check WorkTutor
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: cli/go.mod
+          cache-dependency-path: cli/go.sum
+      - name: Test the CLI
+        if: runner.os != 'Windows'
+        working-directory: cli
+        run: |
+          go test -race ./...
+          go vet ./...
+      - name: Check Windows Terminal alias handling
+        working-directory: cli
+        run: go test -run TestAliasSearch ./...
+      - run: npm pack --offline --silent
+      - name: Check manifests and work orders
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            export WT_TEST_BIN="$(cygpath -w "$PWD/dist/worktutor.exe")"
+          else
+            export WT_TEST_BIN="$PWD/dist/worktutor"
+          fi
+          npm test
+      - name: Check installation and alias conflicts in an empty home
+        run: node test/ux/cold.cjs
+      - if: runner.os != 'Windows'
+        run: |
+          sh test/package-test.sh
+          sh test/smoke.sh dist/worktutor
+          sh test/projects.sh
+          sh test/workflow.sh
+      - if: runner.os == 'Linux'
+        run: sh test/ux/linux.sh
+      - run: npm run kit

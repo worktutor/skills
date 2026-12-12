@@ -1,0 +1,17 @@
+{
+  "purpose": "Help Lee select a meeting room for 20 people.",
+  "result": "Return a comparison of the two room offers to Lee.",
+  "quantity": "One table with two rows.",
+  "quality": "Show each capacity, price and fit for 20. Check the figures against offers A and B.",
+  "target": "Before the meeting to select the room.",
+  "resources": "Use offer A (24 seats, USD 80) and offer B (16 seats, USD 60).",
+  "authority": "Read the offers and draft the comparison. Lee decides.",
+  "limits": "Use up to 15 minutes. Do not contact anyone, book or pay.",
+  "prerequisites": "Both offers are supplied. No prior task is required.",
+  "stop": "If a price or capacity is unclear, stop and ask Lee.",
+  "evidence": "Give the two rows, source labels and fit calculations.",
+  "assigner": "Lee",
+  "assignee": "Sam",
+  "verifier": "Sam (self-check)",
+  "acceptor": "Lee"
+}

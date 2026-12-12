@@ -1,0 +1,9 @@
+/wt
+/worktutor
+/cli/wt
+/cli/worktutor
+/cli/dist/
+/dist/
+*.tgz
+/node_modules/
+.DS_Store

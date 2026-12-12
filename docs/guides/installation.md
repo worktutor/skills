@@ -2,7 +2,12 @@
 
 Status: Current
 
-Last reviewed: 2026-11-27
+Last reviewed: 2026-12-12
+
+The [command package](../../cli/README.md) is optional. It can install
+both skills with the local board. The steps below install the skills
+without the command package. Use one installation path per host.
+See [host checks](../reference/host-compatibility.md) for test results.
 
 ## Install the WorkTutor plugin
 

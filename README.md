@@ -23,9 +23,42 @@ npx skills add worktutor/skills
 
 Select your agent and choose **work** and **tutor**. Start a new session after
 installation. Use the skill command or picker that your agent provides.
-Both skills work without a WorkTutor account or a WorkTutor MCP connection.
+Each skill works on its own. You can use either skill without a WorkTutor
+command, account, MCP connection or task list.
 
 Browse both skills on [skills.sh](https://skills.sh/worktutor/skills).
+
+### Use the WorkTutor package
+
+The optional package installs both skills and the `worktutor` command.
+Use one installation path per host. The package is a local preview.
+The clean installation test runs `npx worktutor install` against a private
+test registry. To use this checkout now, run these commands from its root
+with Go, Node.js and npm installed.
+
+```sh
+npm pack --offline
+npx --offline --package=./worktutor-0.9.0.tgz worktutor install
+```
+
+Use `worktutor tutor` to see the public lessons. Use `worktutor ui` to see
+local tasks. The installer adds the optional `wt` alias only when the name
+is free. It leaves Windows Terminal and other programs in place.
+See the [command guide](cli/README.md) and [first use checks](test/ux/checks.md).
+
+### Use the optional task CLI
+
+Start with Work. For a single result, give the goal, limits and check in
+the request. Work needs no task database. When the `worktutor` CLI is
+available, ask Work to track an order or to resume a named task. For example,
+`$work Resume wt-0123456789 and tell me which decision is pending.`
+
+Use `worktutor onboard` to preview optional project instructions. Use
+`worktutor onboard --write` only when you want to add that guidance to the current
+folder's AGENTS.md. Installing a skill does not enable automatic tracking.
+Local tasks stay on this computer by default. Sign-in leaves sync off.
+Only enable `worktutor sync on` to send all local projects to your account.
+See [the task procedure](skills/work/references/worktutor-tasks.md).
 
 ### Install the WorkTutor plugin
 

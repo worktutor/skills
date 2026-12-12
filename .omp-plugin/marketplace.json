@@ -1,0 +1,14 @@
+{
+  "name": "worktutor-skills",
+  "owner": {
+    "name": "Jidoka Labs"
+  },
+  "plugins": [
+    {
+      "name": "worktutor",
+      "version": "0.9.0",
+      "description": "Complete and check a task with Work. Learn effective AI work with Tutor.",
+      "source": "./"
+    }
+  ]
+}

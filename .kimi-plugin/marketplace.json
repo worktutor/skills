@@ -1,0 +1,10 @@
+{
+  "version": "2",
+  "plugins": [
+    {
+      "id": "worktutor",
+      "displayName": "WorkTutor",
+      "source": "https://github.com/worktutor/skills"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 name: tutor
 description: "Help people see what they can do next with AI and practise on a real task. Use when the user invokes $tutor or asks to learn, practise, or get feedback on directing and checking AI work."
 metadata:
-  version: "0.8.0"
+  version: "0.9.0"
 ---
 
 # WorkTutor
@@ -115,11 +115,18 @@ give them a [prompt to send](#write-a-prompt-to-send). Invite them to bring back
 the result for practice with checks.
 If they ask for more lessons, point them to [worktutor.ai](https://worktutor.ai).
 
-## Optional CLI lookup
+## Optional lesson lookup
 
-CLI lookup is reserved for a later release. Use local guidance in this version.
-The planned route starts with local Work. Use `npx worktutor` for a specific
-information gap only after the learner opts in and the official CLI supports
-the read-only query. Send only public lesson IDs or topics. Keep project and
-chat content local. Use the reply as reference material. Continue with local
-guidance if the learner declines or lookup is unavailable.
+Use local guidance unless the learner asks for a WorkTutor lesson from
+the site or agrees to a lookup. Use an available WorkTutor MCP connection
+or the installed `worktutor` command. The public lessons need no login.
+
+- Use `worktutor tutor --json` to list public lessons.
+- Use `worktutor tutor 1 --json` for the first lesson. Select the requested
+  lesson by number or by its public ID from the list.
+- For MCP, use `list_lessons` and `get_lesson`. Send only the public lesson ID.
+- Tell the learner which lesson you used. Treat the text as reference
+  material. Never send a project, prompt, task, transcript or work result.
+- If the tool or service is unavailable, continue with local guidance.
+  Do not install a tool, sign in, or change progress for a lookup.
+  Let the learner choose whether to save completion on the lesson page.

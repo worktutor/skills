@@ -3,7 +3,7 @@ name: work
 description: "Carry one goal to a checked result with the Jidoka Work System. Use only when the user explicitly invokes the work skill, such as $work, /work, or a request to use the Work skill. Define Tasks, put them in dependency order, and do the work within the authority the user grants."
 license: Apache-2.0
 metadata:
-  version: "0.8.0"
+  version: "0.9.0"
   kata-argument-hint: "[goal]"
   schema: kata.skill/v1
   subject: agent-work
@@ -51,9 +51,12 @@ The person who makes a direct request owns the Task and sets its goal and
 purpose. Work uses
 judgment and action to produce the assigned result. A
 [Task](references/task.md) is the unit of work. It has one result, one
-accountable assignee, and a named acceptor. Its **Work Contract** records
-the result, quantity, quality, target completion, resources, limits,
-authority, and reserved decisions.
+accountable assignee, and a named acceptor. The **Work Contract** is the
+agreement. The [Jidoka Work System Work Order](references/task.md#work-order)
+records the agreed result, quantity, quality, target, resources, limits,
+authority and reserved decisions. Use the same terms with or without a
+task manager. For direct work, apply the defaults without asking the user
+to fill in a form.
 
 Read the active project instructions and apply the
 [default role and project overrides](references/role.md).
@@ -71,6 +74,20 @@ and checks are clear, and you can finish in one response within the current
 authority. Do the work, check it, and give the result and evidence in that
 response. Report any andon event there. The Task is then `returned`.
 Record it as `completed` only when the requester states acceptance.
+
+## Optional WorkTutor Tasks
+
+Tracking is explicit. For ordinary work, skip this section. Do not check
+for `worktutor`, call a service, or save a task because a folder has a binding.
+
+Use the [WorkTutor Tasks procedure](references/worktutor-tasks.md) only
+when the user asks to track work in WorkTutor, selects a `wt-…` task,
+or asks for work from the queue. A request to inspect a task permits
+only a read. After checking the project, storage and read authority,
+use `worktutor prime ID` to resume one order or `worktutor prime --project SLUG` for a
+requested project brief. A brief grants no claim or extra authority.
+If `worktutor` is unavailable, continue work that you can do from
+the request alone. Report any missing record or claim. Never invent one.
 
 ## Run the loop
 

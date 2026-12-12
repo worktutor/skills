@@ -1,0 +1,12 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "worktutor",
+  "version": "0.9.0",
+  "description": "Complete and check a task with Work. Learn effective AI work with Tutor.",
+  "displayName": "WorkTutor",
+  "logo": "assets/worktutor.png",
+  "suggestedPrompts": [
+    "Help me plan and check a report.",
+    "Help me practise writing a clear request."
+  ]
+}

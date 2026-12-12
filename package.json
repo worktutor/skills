@@ -1,7 +1,7 @@
 {
   "name": "worktutor",
-  "version": "0.8.0",
-  "description": "Complete and check a task with Work. Learn effective AI work with Tutor.",
+  "version": "0.9.0",
+  "description": "Use Work and Tutor in your AI chat. Keep a private task list on your computer or connect to WorkTutor.",
   "author": {
     "name": "Jidoka Labs and licensed contributors",
     "url": "https://jidokahq.com"
@@ -12,5 +12,45 @@
     "skills": [
       "./skills"
     ]
-  }
+  },
+  "homepage": "https://worktutor.ai",
+  "bin": {
+    "worktutor": "bin/worktutor.js"
+  },
+  "files": [
+    "cli/README.md",
+    "WORK_ORDER.md",
+    "examples/venue.json",
+    "bin/worktutor.js",
+    "dist/platform.json",
+    "dist/native",
+    "skills/",
+    "assets/worktutor.png",
+    "docs/",
+    "test/ux/",
+    "plugin.json",
+    "gemini-extension.json",
+    ".agents/",
+    ".codex-plugin/",
+    ".claude-plugin/",
+    ".cursor-plugin/",
+    ".grok-plugin/",
+    ".devin-plugin/",
+    ".antigravity-plugin/",
+    ".kimi-plugin/",
+    ".omp-plugin/"
+  ],
+  "scripts": {
+    "prepack": "node bin/build.js",
+    "cold": "node test/ux/cold.cjs",
+    "kit": "node test/ux/kit.cjs",
+    "test": "node --test test/compatibility/*.test.mjs",
+    "test:hosts": "node test/compatibility/hosts.cjs"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "pi-package",
+    "agent-skills",
+    "worktutor"
+  ]
 }

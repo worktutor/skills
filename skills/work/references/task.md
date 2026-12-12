@@ -9,6 +9,26 @@ assignee confirms the result and checks that it can deliver within the
 terms. Record enough to carry out and check the Task. Use a persistent
 record when the request or project requires one.
 
+## Work Order
+
+The **Jidoka Work System Work Order** records the agreement for one
+result. The assigner states the purpose and stays accountable for the
+assignment. The assignee chooses the method within the grant. The named
+acceptor decides whether the returned result meets the standard.
+
+Start with the request. A title alone captures a need. Before work starts,
+use the terms below to state what the recipient must get, how much, how
+good, by when, and with which resources. Name the limits, stop conditions,
+checks and evidence. Label a self-check. Ask only for missing decisions
+that affect delivery or authority. A tool can check for missing terms.
+It cannot decide whether the grant is sufficient.
+
+For direct work, use these terms in the response as needed. Do not create
+a separate record unless requested or required by the project. For tracked
+work, keep one ID. Keep the terms and evidence for each attempt. A request
+for correction starts another attempt on the same order. The acceptor
+decides when the result is complete.
+
 ## Task fields
 
 | Field | What to record |
