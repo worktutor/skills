@@ -143,6 +143,17 @@ func backlog(s backend, host string) http.Handler {
 		data := map[string]any{"Projects": projectOptions(s, items, f.Project), "Tasks": items[:min(len(items), 50)], "Filter": f, "Mode": mode, "Tabs": phases, "CSS": template.CSS(style), "Link": link, "First": offset + 1, "Last": offset + min(len(items), 50)}
 		if store, ok := base.(local); ok {
 			data["Sync"] = syncStatus(store.DB).Label
+			project := f.Project
+			if scoped, ok := s.(projectBackend); ok {
+				project = scoped.key(project)
+			}
+			var active, pending int
+			if store.QueryRow("SELECT count(*) FROM authority WHERE mode='site' AND (?='' OR project=?)", project, project).Scan(&active) == nil && active > 0 {
+				data["Sync"] = "Site claims · Local snapshot"
+				if store.QueryRow("SELECT count(*) FROM changes JOIN pending USING(hash) WHERE (?='' OR project=?)", project, project).Scan(&pending) == nil && pending > 0 {
+					data["Sync"] = fmt.Sprintf("Site claims · %d queued · Run worktutor sync in the project", pending)
+				}
+			}
 		}
 		if offset > 0 {
 			data["Prev"] = link(f.Status, max(offset-50, 0))

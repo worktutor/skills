@@ -329,11 +329,12 @@ func (c catalog) adopt(a []string, mode string, asJSON bool) error {
 	if _, err = tx.Exec("INSERT INTO events(task,at,actor,action,note) SELECT id,unixepoch(),'local','adopt','' FROM tasks WHERE project=?", a[1]); err != nil {
 		return err
 	}
-	result, err := tx.Exec("UPDATE tasks SET project=? WHERE project=?", p.ID, a[1])
+	var n int64
+	err = tx.QueryRow("SELECT count(*) FROM tasks WHERE project=?", a[1]).Scan(&n)
 	if err != nil {
 		return err
 	}
-	n, err := result.RowsAffected()
+	err = adoptHistory(tx, a[1], p.ID)
 	if err != nil {
 		return err
 	}

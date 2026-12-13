@@ -147,6 +147,20 @@ func prime(args []string, mode string) error {
 			return b.render(*jsonMode)
 		}
 		defer db.Close()
+		if ctx.Project != nil {
+			project := ctx.Project.ID
+			if project == "" {
+				project = ctx.Project.Slug
+			}
+			var authority string
+			if db.QueryRow("SELECT mode FROM authority WHERE project=?", project).Scan(&authority) == nil {
+				if authority == "site" {
+					b.Guidance = append(b.Guidance, "This list is a local snapshot. The site grants claims. With approval, run worktutor sync in the project to send queued material and receive changes.")
+				} else {
+					b.Guidance = append(b.Guidance, "An authority transfer is pending. Finish the transfer before claiming work.")
+				}
+			}
+		}
 		s = local{db}
 	}
 	if err := b.collect(projectBackend{s, cat}, id, *limit); err != nil {

@@ -306,28 +306,40 @@ no authority to act. Check the task limits and the owner's instructions.
 The following example uses jq in a linked folder. Keep the claim token private.
 
 ```sh
-result=$(worktutor next --claim --agent writer --ttl 30m --json) || exit 1
+export WT_AGENT=writer WT_SESSION=room-check-1
+result=$(worktutor next --claim --ttl 30m --json) || exit 1
 id=$(printf '%s' "$result" | jq -r .id)
 export WT_CLAIM=$(printf '%s' "$result" | jq -r .claim)
 worktutor show "$id"
 worktutor renew "$id"
 # After you check the result, supply the actual evidence.
 worktutor submit "$id" --evidence "Checked the dates in the draft against the calendar"
-unset WT_CLAIM result
+unset WT_AGENT WT_SESSION WT_CLAIM result
 ```
 
 Use `worktutor release ID` to return a claim without a result. A claim lasts 30
 minutes by default. Set `--ttl` from 1 second to 24 hours in whole seconds.
 Renew before expiry. If renewal fails, stop work and check the task.
-Expiry makes work available again. It cannot undo external actions.
-Set `WT_AGENT` for a consistent name in the history. Agent names are labels.
+Give each worker a separate `WT_SESSION`. Keep the same value for that claim.
+If you omit it, use the same agent name on each command. Names identify
+work in the log. A name does not prove who used the command.
+
+Use `worktutor verify ID` before you continue work. Before an external action,
+check the authority in the Work Order. Run `worktutor effects ID` if an action
+could change something outside the task list. This prevents automatic reassignment
+after expiry. The acceptor must check what happened before using
+`worktutor clear-effects ID --reason "Checked the booking record"`.
+A claim reserves work. Only the Work Order can give permission.
+
+See [history, claim policies and site coordination](../docs/guides/coordination.md)
+to set the claim time, recover a lost reply or connect another computer.
 
 ## Select storage
 
 Local mode stores one SQLite database at `~/.worktutor/tasks.db`.
-Version 0.6 upgrades the local database to schema 3 on the first normal
+This build upgrades the local database to schema 5 on the first normal
 task command. Back up the old database first. Earlier clients cannot read
-schema 3. `worktutor prime` never creates or migrates a database. On an older
+schema 5. `worktutor prime` never creates or migrates a database. On an older
 database, run `worktutor list` after the backup. For remote mode, apply the
 task parent and planning migrations on the server first.
 Set `WT_HOME` to a private absolute directory to use a different database.
@@ -354,6 +366,21 @@ project on the website. An unregistered label is sent as entered.
 
 Check an online task before retrying a write after a timeout. Use a claim for assignment. See the
 [connection walkthrough](../test/ux/connection.md).
+
+## Share claims for one project
+
+Only use this with a site that has the coordination service. Read the
+[steps for site coordination and handback](../docs/guides/coordination.md)
+before you transfer history.
+
+- Run `worktutor connect meetings` on the original computer.
+- Use `worktutor sync` in the connected folder or `worktutor sync --project meetings`
+  anywhere. This sends queued material and receives missing changes.
+- Use `worktutor disconnect meetings` on the original computer to return claim
+  authority to that computer. Sign out only after a successful handback.
+
+`worktutor context` checks the folder and the global mirror setting without
+opening the database. Use `worktutor policy meetings` for claim authority.
 
 ## Show local tasks on the website
 

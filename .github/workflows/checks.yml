@@ -27,6 +27,9 @@ jobs:
         run: |
           go test -race ./...
           go vet ./...
+      - name: Test independent worker processes
+        if: runner.os == 'Linux'
+        run: python3 test/distributed/run.py --seed 412
       - name: Check Windows Terminal alias handling
         working-directory: cli
         run: go test -run TestAliasSearch ./...

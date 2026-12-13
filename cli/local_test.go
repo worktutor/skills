@@ -21,6 +21,7 @@ func testDB(t *testing.T) local {
 }
 
 func TestClaims(t *testing.T) {
+	t.Setenv("WT_SESSION", "")
 	t.Setenv("WT_HOME", filepath.Join(t.TempDir(), "test #1?"))
 	s := testDB(t)
 	item, err := add(s.DB, "owner", readyTask("Check inventory"))
@@ -96,7 +97,7 @@ func TestScale(t *testing.T) {
 	if err != nil || len(found) != 1 || found[0].ID != "t10000" {
 		t.Fatal("search", err)
 	}
-	if _, err = s.Exec("PRAGMA user_version=4"); err != nil {
+	if _, err = s.Exec("PRAGMA user_version=999"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err = openDB(); err == nil {

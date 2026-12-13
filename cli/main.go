@@ -19,7 +19,18 @@ const usage = `worktutor — WorkTutor (optional alias: wt)
   --version                     Show the CLI and bundled Work versions
   tutor [NUMBER]                See free lessons or read one
   login | logout                Connect or disconnect a private online list
-  sync [on|off|status]          Send local tasks to My work if enabled
+  audit PROJECT [--head HASH]   Check history and current tasks
+  changes PROJECT               Read the verified history as JSON
+  rebuild PROJECT               Recover task fields from checked history
+  policy PROJECT                Show claim rules and authority
+  connect PROJECT               Transfer a local project to the signed-in site
+  disconnect PROJECT            Return claims to the original computer
+  cancel-connect PROJECT        Cancel only a transfer the site has not accepted
+  join PROJECT                  Get a site project on a new computer
+  reconcile PROJECT             Send queued work and receive changes
+  draft ID TEXT | evidence ID TEXT   Save material for review
+  sync [--project NAME]         Exchange changes for a connected project
+  sync on|off|status            Manage the optional read-only mirror
   online COMMAND                Use your online list for one command
   local COMMAND                 Use this computer for one command
   prime [ID] [--project NAME]   Read a project brief or resume one order
@@ -41,6 +52,9 @@ const usage = `worktutor — WorkTutor (optional alias: wt)
   blocked [PARENT]              List tasks with open prerequisites
   next [PARENT] [--claim]       Find or claim one ready task
   start ID [-a AGENT]           Claim a specific task
+  verify ID                     Check the current session and claim
+  effects ID                    Flag possible external actions before work
+  clear-effects ID --reason WHY Record the acceptor check after expiry
   renew ID | release ID         Use WT_CLAIM from a claim
   submit ID --evidence TEXT     Use WT_CLAIM to return a result
   review [PARENT]               List results for review
@@ -134,6 +148,13 @@ func run(args []string) error {
 	}
 	if mode != "remote" && mode != "local" {
 		return errors.New("unsupported mode")
+	}
+	switch cmd {
+	case "audit", "changes", "rebuild", "policy", "connect", "cancel-connect", "disconnect", "join", "reconcile":
+		if mode != "local" {
+			return errors.New("use a local project for this command")
+		}
+		return historyCommand(cmd, args[1:])
 	}
 	if cmd == "prime" {
 		return prime(args[1:], mode)

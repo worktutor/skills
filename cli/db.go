@@ -28,6 +28,11 @@ func init() {
 }
 
 type Task struct {
+	Revision    int64    `json:"revision,omitempty"`
+	Number      int64    `json:"claim_number,omitempty"`
+	Generation  int64    `json:"generation,omitempty"`
+	Session     string   `json:"session,omitempty"`
+	Effect      bool     `json:"effects_pending,omitempty"`
 	LocalCopy   bool     `json:"local_copy,omitempty"`
 	ID          string   `json:"id"`
 	Title       string   `json:"title"`
@@ -90,7 +95,7 @@ CREATE INDEX by_parent ON tasks(parent);
 CREATE INDEX by_prerequisite ON deps(prerequisite,task);
 PRAGMA user_version=2;`
 
-const schemaVersion = 3
+const schemaVersion = 5
 const planning = `
 ALTER TABLE tasks ADD COLUMN labels TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(labels));
 ALTER TABLE tasks ADD COLUMN due TEXT NOT NULL DEFAULT '';
@@ -167,6 +172,18 @@ func initDB(db *sql.DB) error {
 		if _, err = tx.Exec(planning); err != nil {
 			return err
 		}
+		fallthrough
+	case 3:
+		if err = migrateLedger(tx); err != nil {
+			return err
+		}
+		fallthrough
+	case 4:
+		if _, err = tx.Exec(`CREATE TABLE checkpoints(project TEXT PRIMARY KEY,account TEXT NOT NULL,login TEXT NOT NULL,cursor INTEGER NOT NULL,head TEXT NOT NULL);
+ CREATE TABLE local_epochs(project TEXT PRIMARY KEY,generation INTEGER NOT NULL);
+ PRAGMA user_version=5;`); err != nil {
+			return err
+		}
 	case schemaVersion:
 	default:
 		return fmt.Errorf("unsupported database version %d", version)
@@ -182,14 +199,15 @@ type filter struct {
 	ID, Project, Search, Status, Parent, Under, Label string
 	Overdue                                           bool
 	Limit, Offset                                     int
+	Claimable                                         bool
 }
 
 func list(q queryer, f filter) ([]Task, error) {
-	query := `SELECT id,title,project,priority,description,limits_text,check_text,queue_status,evidence,
+	query := `SELECT id,title,project,priority,description,limits_text,check_text,queue_status,evidence,revision,number,generation,session,effect,
  CASE WHEN status='active' THEN assignee ELSE '' END,
  CASE WHEN status='active' THEN expires ELSE 0 END,created,updated,
  coalesce(parent,''), labels,due,defer_until,
- coalesce((SELECT actor||': '||note FROM events WHERE task=b.id AND action='note' ORDER BY id DESC LIMIT 1),''),
+ last_note,
  (SELECT json_group_array(id ORDER BY priority,created,rowid) FROM tasks WHERE parent=b.id),
  (SELECT json_group_array(task ORDER BY task) FROM deps WHERE prerequisite=b.id),
  (SELECT json_group_array(prerequisite ORDER BY prerequisite) FROM deps WHERE task=b.id),
@@ -197,8 +215,13 @@ func list(q queryer, f filter) ([]Task, error) {
  FROM (SELECT backlog.*, CASE WHEN status IN ('open','blocked') AND defer_until>date('now') THEN 'deferred'
  WHEN status IN ('open','blocked')
  AND NOT wt_prepared(description, limits_text, check_text) THEN 'captured'
- ELSE status END AS queue_status FROM backlog) b WHERE 1`
-	args := []any{}
+ ELSE status END AS queue_status FROM (SELECT t.*, t.rowid AS seq, CASE WHEN expires>? THEN 'active'
+ WHEN state='open' AND (effect=1 OR EXISTS (SELECT 1 FROM deps d JOIN tasks p ON p.id=d.prerequisite WHERE d.task=t.id AND p.state<>'closed')) THEN 'blocked'
+ ELSE state END AS status FROM tasks t) backlog) b WHERE 1`
+	args := []any{clock()}
+	if f.Claimable {
+		query += " AND NOT EXISTS (SELECT 1 FROM authority a WHERE a.project=b.project)"
+	}
 	if f.ID != "" {
 		query += " AND id=?"
 		args = append(args, f.ID)
@@ -254,7 +277,7 @@ func list(q queryer, f filter) ([]Task, error) {
 	for rows.Next() {
 		var t Task
 		var deps, blocked, children, blocks, labels string
-		if err = rows.Scan(&t.ID, &t.Title, &t.Project, &t.Priority, &t.Description, &t.Limits, &t.Check, &t.Status, &t.Evidence, &t.Assignee, &t.Expires, &t.Created, &t.Updated, &t.Parent, &labels, &t.Due, &t.DeferUntil, &t.LatestNote, &children, &blocks, &deps, &blocked); err != nil {
+		if err = rows.Scan(&t.ID, &t.Title, &t.Project, &t.Priority, &t.Description, &t.Limits, &t.Check, &t.Status, &t.Evidence, &t.Revision, &t.Number, &t.Generation, &t.Session, &t.Effect, &t.Assignee, &t.Expires, &t.Created, &t.Updated, &t.Parent, &labels, &t.Due, &t.DeferUntil, &t.LatestNote, &children, &blocks, &deps, &blocked); err != nil {
 			return nil, err
 		}
 		if err = json.Unmarshal([]byte(labels), &t.Labels); err != nil {
@@ -297,64 +320,35 @@ func randomID(n int) string {
 	return hex.EncodeToString(data)
 }
 
-func writeTask(db *sql.DB, actor, action, note string, change func(*sql.Tx) (string, error)) (Task, error) {
-	tx, err := db.Begin()
-	if err != nil {
-		return Task{}, err
-	}
-	defer tx.Rollback()
-	id, err := change(tx)
-	if err != nil {
-		return Task{}, err
-	}
-	if _, err = tx.Exec("UPDATE tasks SET updated=unixepoch() WHERE id=?", id); err != nil {
-		return Task{}, err
-	}
-	t, err := get(tx, id)
-	if err != nil {
-		return Task{}, err
-	}
-	// Preserve the terms a worker received, including after later corrections.
-	if action == "add" || action == "update" || action == "claim" || action == "claim-next" {
-		snapshot, e := json.Marshal(params{"title": t.Title, "project": t.Project, "description": t.Description, "limits": t.Limits, "check": t.Check, "depends": t.Depends, "parent": t.Parent, "labels": t.Labels, "due": t.Due, "defer_until": t.DeferUntil})
-		if e != nil {
-			return Task{}, e
-		}
-		note = string(snapshot)
-	}
-	if _, err = tx.Exec("INSERT INTO events(task,at,action,actor,note) VALUES(?,unixepoch(),?,?,?)", id, action, actor, note); err != nil {
-		return Task{}, err
-	}
-	if action == "note" {
-		t.LatestNote = actor + ": " + note
-	}
-	return t, tx.Commit()
+func add(db *sql.DB, actor string, t Task) (Task, error) {
+	return local{db}.Change("add", "", params{"agent": actor, "title": t.Title, "project": t.Project, "priority": t.Priority, "description": t.Description, "check": t.Check, "limits": t.Limits, "labels": t.Labels, "due": t.Due, "parent": t.Parent})
 }
 
-func add(db *sql.DB, actor string, t Task) (Task, error) {
-	return writeTask(db, actor, "add", "", func(tx *sql.Tx) (string, error) {
-		id := "wt-" + randomID(5)
-		if t.Parent != "" {
-			project, err := parentProject(tx, id, t.Parent)
-			if err != nil {
-				return "", err
-			}
-			if t.Project != "" && t.Project != project {
-				return "", errParentProject
-			}
-			t.Project = project
-		}
-		if t.Labels == nil {
-			t.Labels = []string{}
-		}
-		labels, err := json.Marshal(t.Labels)
+func insertTask(tx *sql.Tx, t Task) (string, error) {
+	id := t.ID
+	if id == "" {
+		id = "wt-" + randomID(5)
+	}
+	if t.Parent != "" {
+		project, err := parentProject(tx, id, t.Parent)
 		if err != nil {
 			return "", err
 		}
-		_, err = tx.Exec(`INSERT INTO tasks(id,title,project,priority,description,limits_text,check_text,parent,labels,due,created,updated)
- VALUES(?,?,?,?,?,?,?,nullif(?,''),?,?,unixepoch(),unixepoch())`, id, t.Title, t.Project, t.Priority, t.Description, t.Limits, t.Check, t.Parent, string(labels), t.Due)
-		return id, err
-	})
+		if t.Project != "" && t.Project != project {
+			return "", errParentProject
+		}
+		t.Project = project
+	}
+	if t.Labels == nil {
+		t.Labels = []string{}
+	}
+	labels, err := json.Marshal(t.Labels)
+	if err != nil {
+		return "", err
+	}
+	_, err = tx.Exec(`INSERT INTO tasks(id,title,project,priority,description,limits_text,check_text,parent,labels,due,created,updated)
+ VALUES(?,?,?,?,?,?,?,nullif(?,''),?,?,?,?)`, id, t.Title, t.Project, t.Priority, t.Description, t.Limits, t.Check, t.Parent, string(labels), t.Due, clock(), clock())
+	return id, err
 }
 
 var errParentProject = errors.New("keep a task and its parent in one project. Use a dependency across projects")

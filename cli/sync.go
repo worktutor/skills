@@ -15,14 +15,15 @@ import (
 )
 
 const syncHelp = `worktutor sync [on|off|status] [--json]
+  worktutor sync [--project NAME]  Exchange queued changes for a connected project.
 
-  status   Check this computer without contacting the website
+  status [--project NAME]   Check the project and mirror on this computer
   on       Send every local task to your saved login, including finished
            tasks, the latest note and evidence. Send changes after each local edit.
   off      Stop sending changes. Existing copies stay on the website.
   worktutor sync  Send pending changes if sync is on.
 
-Sync is off by default. Run worktutor login before worktutor sync on.`
+The read-only mirror is off by default. Use worktutor login before worktutor sync on.`
 
 func syncEnabled() (bool, error) {
 	home, err := wtHome()
@@ -114,7 +115,7 @@ func syncStatus(db *sql.DB) syncReport {
 				return result
 			}
 		}
-		if db.QueryRow("SELECT COUNT(DISTINCT task) FROM events WHERE id>?", cursor).Scan(&result.Pending) != nil {
+		if db.QueryRow("SELECT COUNT(DISTINCT task) FROM events WHERE id>? AND task NOT IN (SELECT id FROM tasks JOIN authority USING(project))", cursor).Scan(&result.Pending) != nil {
 			return result
 		}
 	}
@@ -128,6 +129,7 @@ func syncStatus(db *sql.DB) syncReport {
 func syncCommand(args []string) error {
 	flags := pflag.NewFlagSet("sync", pflag.ContinueOnError)
 	asJSON := flags.Bool("json", false, "show JSON")
+	project := flags.String("project", "", "connected project")
 	help := flags.BoolP("help", "h", false, "show help")
 	if err := flags.Parse(args); err != nil {
 		return err
@@ -139,6 +141,14 @@ func syncCommand(args []string) error {
 	op := flags.Arg(0)
 	if flags.NArg() > 1 {
 		return errors.New(syncHelp)
+	}
+	if flags.Changed("project") && ((op != "" && op != "status") || *project == "") {
+		return errors.New("use --project NAME only with sync or sync status")
+	}
+	if op == "" {
+		if ok, e := syncConnected(*project, *asJSON); ok || e != nil {
+			return e
+		}
 	}
 	var db *sql.DB
 	var err error
@@ -177,6 +187,11 @@ func syncCommand(args []string) error {
 	}
 	report := syncStatus(db)
 	report.Sent = sent
+	if op == "status" && (db != nil || *project != "") {
+		if ok, e := projectStatus(db, *project, report, *asJSON); ok || e != nil {
+			return e
+		}
+	}
 	if *asJSON {
 		return output(report)
 	}
@@ -259,7 +274,7 @@ func copyFields(t Task, revision int64) params {
 	}
 	return params{"key": t.ID, "revision": revision, "title": t.Title, "project": t.Project,
 		"priority": t.Priority, "description": t.Description, "limits": t.Limits, "check": t.Check,
-		"state": state, "evidence": t.Evidence, "latest_note": t.LatestNote, "parent": t.Parent,
+		"state": state, "evidence": portableEvidence(t.Evidence), "latest_note": t.LatestNote, "parent": t.Parent,
 		"labels": t.Labels, "due": t.Due, "defer_until": t.DeferUntil, "depends": t.Depends,
 		"assignee": t.Assignee, "expires": t.Expires}
 }
@@ -271,7 +286,7 @@ func copyBatch(db *sql.DB, after int64) ([]params, int64, error) {
 		return nil, after, err
 	}
 	defer tx.Rollback()
-	rows, err := tx.Query("SELECT task,max(id) AS revision FROM events WHERE id>? GROUP BY task ORDER BY revision LIMIT 25", after)
+	rows, err := tx.Query("SELECT task,max(id) AS revision FROM events WHERE id>? AND task NOT IN (SELECT id FROM tasks JOIN authority USING(project)) GROUP BY task ORDER BY revision LIMIT 25", after)
 	if err != nil {
 		return nil, after, err
 	}
@@ -321,7 +336,7 @@ func pushLocal(db *sql.DB, c connection, approve, automatic bool) (int, error) {
 		server.client.Timeout = 3 * time.Second
 	}
 	var high int64
-	if err = db.QueryRow("SELECT coalesce(max(id),0) FROM events").Scan(&high); err != nil {
+	if err = db.QueryRow("SELECT coalesce(max(id),0) FROM events WHERE task NOT IN (SELECT id FROM tasks JOIN authority USING(project))").Scan(&high); err != nil {
 		return 0, err
 	}
 	sent := 0
@@ -330,6 +345,9 @@ func pushLocal(db *sql.DB, c connection, approve, automatic bool) (int, error) {
 		if err != nil {
 			return sent, err
 		}
+		if len(batch) == 0 {
+			return sent, nil
+		} // A project transferred during this send.
 		enabled, err := syncEnabled()
 		if err != nil || !enabled {
 			return sent, err
@@ -358,4 +376,106 @@ func pushLocal(db *sql.DB, c connection, approve, automatic bool) (int, error) {
 		}
 	}
 	return sent, nil
+}
+
+// A plain sync inside a connected folder never enables the global mirror.
+func syncProject(ref string) (string, error) {
+	path, e := projectFile()
+	if e != nil {
+		return "", e
+	}
+	c, e := readCatalog(path)
+	if e != nil {
+		return "", e
+	}
+	if ref != "" {
+		return c.key(ref), nil
+	}
+	ctx, e := c.resolve("", "local")
+	if e != nil || ctx.Project == nil {
+		return "", e
+	}
+	return ctx.Project.ID, nil
+}
+
+func projectStatus(db *sql.DB, ref string, mirror syncReport, asJSON bool) (bool, error) {
+	project, e := syncProject(ref)
+	if e != nil || project == "" {
+		return false, e
+	}
+	var mode, head string
+	var cursor, pending int64
+	e = sql.ErrNoRows
+	if db != nil {
+		e = db.QueryRow(`SELECT a.mode, COALESCE(c.cursor,0), COALESCE(c.head,''),
+			(SELECT COUNT(*) FROM pending JOIN changes USING(hash) WHERE changes.project=a.project)
+			FROM authority a LEFT JOIN checkpoints c USING(project) WHERE a.project=?`,
+			project).Scan(&mode, &cursor, &head, &pending)
+	}
+	if errors.Is(e, sql.ErrNoRows) {
+		if ref == "" {
+			return false, nil
+		}
+		mode = "unconnected"
+	} else if e != nil {
+		return false, e
+	}
+	if asJSON {
+		return true, output(params{"status": "Project snapshot", "project": project, "authority": mode,
+			"cursor": cursor, "head": head, "pending": pending, "enabled": mirror.Enabled, "mirror": mirror})
+	}
+	fmt.Println("Claim authority:", mode)
+	if head != "" {
+		fmt.Println("Last confirmed change:", cursor)
+	}
+	fmt.Println("Queued locally:", pending)
+	fmt.Println("Read-only mirror:", mirror.Label)
+	return true, nil
+}
+
+func syncConnected(ref string, asJSON bool) (bool, error) {
+	project, e := syncProject(ref)
+	if e != nil || project == "" {
+		return false, e
+	}
+	if ref == "" {
+		db, e := primeDB()
+		if e != nil {
+			return false, e
+		}
+		if db == nil {
+			return false, nil
+		}
+		var connected bool
+		e = db.QueryRow("SELECT EXISTS(SELECT 1 FROM authority WHERE project=?)", project).Scan(&connected)
+		db.Close()
+		if e != nil || !connected {
+			return false, e
+		}
+	}
+	db, e := openDB()
+	if e != nil {
+		return false, e
+	}
+	defer db.Close()
+	var mode string
+	if db.QueryRow("SELECT mode FROM authority WHERE project=?", project).Scan(&mode) != nil || mode != "site" {
+		return true, errors.New("use connect or join first, or finish the pending transfer")
+	}
+	var before, after int64
+	if err := db.QueryRow("SELECT cursor FROM checkpoints WHERE project=?", project).Scan(&before); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return true, err
+	}
+	if e = exchange(db, "reconcile", project, nil); e != nil {
+		return true, e
+	}
+	var tip string
+	if e = db.QueryRow("SELECT cursor,head FROM checkpoints WHERE project=?", project).Scan(&after, &tip); e != nil {
+		return true, e
+	}
+	if asJSON {
+		return true, output(params{"project": project, "cursor": after, "head": tip, "changes": after - before})
+	}
+	fmt.Printf("Synced %s. %d new changes.\n", project, after-before)
+	return true, nil
 }

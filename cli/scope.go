@@ -88,7 +88,7 @@ func (s projectBackend) Show(id string) (Task, error) {
 
 func (s projectBackend) Change(action, id string, p params) (Task, error) {
 	t, err := s.backend.Change(action, id, p)
-	if store, ok := s.backend.(local); ok && err == nil {
+	if store, ok := s.backend.(local); ok && err == nil && action != "verify" && t.Generation%2 == 1 {
 		autoSync(store.DB)
 	}
 	return s.display(t), err

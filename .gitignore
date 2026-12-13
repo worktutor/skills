@@ -6,4 +6,5 @@
 /dist/
 *.tgz
 /node_modules/
+/failure-*.json
 .DS_Store

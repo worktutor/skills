@@ -145,6 +145,7 @@ func (s *remote) Show(id string) (Task, error) {
 
 func (s *remote) Change(action, id string, p params) (Task, error) {
 	var t Task
+	delete(p, "default_ttl")
 	method, path := "POST", ""
 	switch action {
 	case "add":

@@ -85,9 +85,9 @@ func parse(name string, args []string) (command, error) {
 		flags.IntVar(&f.Limit, "limit", 25, "number of events (1 to 200)")
 	case "submit":
 		flags.StringVar(&evidence, "evidence", "", "result or evidence reference")
-	case "close", "reopen":
+	case "close", "reopen", "clear-effects":
 		flags.StringVar(&reason, "reason", "", "record the decision in task history")
-	case "defer", "undefer", "show", "note", "dep", "start", "renew", "release", "ui":
+	case "verify", "effects", "defer", "undefer", "show", "note", "draft", "evidence", "dep", "start", "renew", "release", "ui":
 	default:
 		return c, fmt.Errorf("unknown command %q. See worktutor help", name)
 	}
@@ -248,9 +248,9 @@ func parse(name string, args []string) (command, error) {
 				return c, errors.New("--ttl requires --claim")
 			}
 		}
-	case "note":
+	case "note", "draft", "evidence":
 		if len(a) < 2 || strings.TrimSpace(strings.Join(a[1:], " ")) == "" {
-			return c, errors.New("usage: worktutor note ID TEXT")
+			return c, errors.New("usage: worktutor " + name + " ID TEXT")
 		}
 		c.id = a[0]
 		c.body["note"] = strings.TrimSpace(strings.Join(a[1:], " "))
@@ -284,7 +284,7 @@ func parse(name string, args []string) (command, error) {
 			}
 			c.body["evidence"] = evidence
 		}
-		if name == "submit" || name == "release" || name == "renew" {
+		if name == "verify" || name == "effects" || name == "submit" || name == "release" || name == "renew" {
 			token := os.Getenv("WT_CLAIM")
 			if token == "" {
 				return c, errors.New("set WT_CLAIM to the token from the claim")
@@ -300,6 +300,9 @@ func parse(name string, args []string) (command, error) {
 			return c, errors.New("use a whole number of seconds from 1s to 24h")
 		}
 		c.body["ttl"] = int(ttl / time.Second)
+		if !flags.Changed("ttl") {
+			c.body["default_ttl"] = true
+		}
 	}
 	if strings.TrimSpace(*actor) == "" {
 		*actor = "local"
