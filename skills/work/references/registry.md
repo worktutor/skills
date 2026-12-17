@@ -66,6 +66,7 @@ final disposition of one Task.
 | [Show Me](methods/show-me/method.md) | A visual explanation of a relationship, sequence, or structure. | `$work show how the support request moves between teams` |
 | [Sitrep](methods/sitrep/method.md) | A local or remote Git state report for one or more active repositories. | `$work report the local and remote repository state` |
 | [Software Plan](methods/software-plan/method.md) | A grounded implementation plan for a scoped software change with technical decisions or dependencies. | `$work plan this software migration and its verification` |
+| [Speedrun](methods/speedrun/method.md) | Fast completion with zero extra checks by default. Use only on explicit request. | `$work speedrun update the installation examples` |
 | [Technical Writing](methods/technical-writing/method.md) | A draft, edit, or review of one technical document. | `$work turn these notes into a decision brief` |
 | [Understand](methods/understand/method.md) | A general project status report or another factual answer based on evidence. | `$work status report - show what is done, open, or blocked in this project` |
 | [Verify](methods/verify/method.md) | A verdict on an exact candidate or a source review with findings. | `$work review this API source for security defects` |
