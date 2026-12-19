@@ -1,5 +1,8 @@
 # Check
 
+For [Speedrun](../methods/speedrun/method.md), use its Check procedure
+in place of the general procedure below. Keep all required checks.
+
 Use the acceptance criteria to decide what the evidence must show. Choose
 the fewest direct checks that can detect a failure to meet the criteria.
 Check the exact candidate or state in normal use and in exceptions that

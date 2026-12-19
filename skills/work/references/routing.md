@@ -128,6 +128,8 @@ to carry out the Task and check its result.
 | Close this effort and tell me what to improve in the agent setup. | Closeout, with Retrospective at step 4 | Record lessons before cleanup removes their evidence. Use the environment guide. Each change needs its own Task. |
 | Run a retrospective on the office move project. | Retrospective | Compare plan and outcome from the records. Give causes, what to keep, and proposed changes. Assign no change in the same Task. |
 | Why did the migration test fail last night? | Debug | Diagnose the one failure. Do not run a retrospective of the whole effort. |
+| `$work speedrun fix the typos in both guides` | Speedrun | Edit independent guides in parallel when useful. Use the edit results. Skip a separate review. |
+| `$work speedrun fix the parser and run its unit test` | Speedrun | Run the requested test. Skip optional checks. |
 | I am away until morning. Keep going until all required tests pass. | Drive | Run the launch check first. Record the stop condition and boundaries, work in checked steps with a run record, and stop at a real blocker or a limit. |
 | Keep going with this, I am still here. | The loop | Continue the current Task. Drive is only for work with no person present. |
 | Check the dependency health every Monday. | Routine | Define the routine. A schedule needs its own grant. Drive covers one Task, not a repeated one. |
