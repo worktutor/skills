@@ -24,6 +24,8 @@ skill is also an explicit invocation. This skill writes `$work` for each
 form.
 
 - `$work <goal>` starts work on the assigned result.
+- `$work speedrun <goal>` selects [Speedrun](references/methods/speedrun/method.md).
+  Use evidence from the work itself. Skip optional checks.
 - `$work` uses the goal in context. Ask for the goal if it is unclear.
 - For exact `$work help`, show only the
   [help menu](references/registry.md#work-help).
