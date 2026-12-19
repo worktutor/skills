@@ -118,8 +118,5 @@ If they ask for more lessons, point them to [worktutor.ai](https://worktutor.ai)
 ## Optional CLI lookup
 
 CLI lookup is reserved for a later release. Use local guidance in this version.
-The planned route starts with local Work. Use `npx worktutor` for a specific
-information gap only after the learner opts in and the official CLI supports
-the read-only query. Send only public lesson IDs or topics. Keep project and
-chat content local. Use the reply as reference material. Continue with local
-guidance if the learner declines or lookup is unavailable.
+Do not install or run a CLI for a lesson lookup. Keep project and chat
+content local.
